@@ -31,8 +31,8 @@ export const PROFILE = {
   pdfFilename: (env.VITE_PDF_FILENAME as string | undefined)?.trim() || 'resume.pdf',
   phone: (env.VITE_CONTACT_PHONE as string | undefined)?.trim() || '',
   email: (env.VITE_CONTACT_EMAIL as string | undefined)?.trim() || '',
-  githubLabel: 'AppFlowy-IO/AppFlowy-Web',
-  githubUrl: 'https://github.com/AppFlowy-IO/AppFlowy-Web',
+  githubLabel: (env.VITE_GITHUB_LABEL as string | undefined)?.trim() || '',
+  githubUrl: (env.VITE_GITHUB_URL as string | undefined)?.trim() || '',
   education: {
     school: (env.VITE_EDU_SCHOOL as string | undefined)?.trim() || '',
     major: (env.VITE_EDU_MAJOR as string | undefined)?.trim() || '',

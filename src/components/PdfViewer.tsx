@@ -171,24 +171,28 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
                   </>
                 )}
                 {PROFILE.email && (
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    className="underline decoration-neutral-300 underline-offset-2 hover:text-neutral-950"
+                  >
+                    {PROFILE.email}
+                  </a>
+                )}
+                {PROFILE.githubUrl && PROFILE.githubLabel && (
                   <>
+                    {(PROFILE.phone || PROFILE.email) && (
+                      <span className="text-neutral-300">·</span>
+                    )}
                     <a
-                      href={`mailto:${PROFILE.email}`}
-                      className="underline decoration-neutral-300 underline-offset-2 hover:text-neutral-950"
+                      href={PROFILE.githubUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-mono text-[11.5px] underline decoration-neutral-300 underline-offset-2 hover:text-neutral-950"
                     >
-                      {PROFILE.email}
+                      GitHub: {PROFILE.githubLabel}
                     </a>
-                    <span className="text-neutral-300">·</span>
                   </>
                 )}
-                <a
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-[11.5px] underline decoration-neutral-300 underline-offset-2 hover:text-neutral-950"
-                >
-                  GitHub: {PROFILE.githubLabel}
-                </a>
               </div>
               <p className="mt-2.5 text-[13.5px] leading-[1.6] text-neutral-700">
                 {PROFILE.summary}
@@ -229,7 +233,15 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
                 </div>
                 <p className="mt-1 font-ui text-[12px] leading-[1.5] text-neutral-500">
                   全球头部开源 Notion 替代方案（GitHub 主仓库 75k+ Stars）。独立负责整个 Web 产品线（开源仓库{' '}
-                  <span className="font-mono text-neutral-700">AppFlowy-IO/AppFlowy-Web</span>）从 0 到 1 的架构设计、核心功能研发、交互打磨与工程演进。
+                  <a
+                    href="https://github.com/AppFlowy-IO/AppFlowy-Web"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-neutral-700 underline decoration-neutral-300 underline-offset-2 hover:text-neutral-950"
+                  >
+                    AppFlowy-IO/AppFlowy-Web
+                  </a>
+                  ）从 0 到 1 的架构设计、核心功能研发、交互打磨与工程演进。
                 </p>
 
                 <ul className="mt-2 space-y-1.5 text-[13px] leading-[1.56]">

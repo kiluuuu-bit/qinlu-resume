@@ -47,7 +47,7 @@ function buildSystemPrompt(env: Env): string {
 
 【核心履历事实】
 - 姓名：${profileName}（10 年前端开发经验）
-- 联系方式：${contactEmail ? `${contactEmail} | ` : ''}GitHub: AppFlowy-IO/AppFlowy-Web
+${contactEmail ? `- 联系邮箱：${contactEmail}` : ''}
 ${eduInfo ? `- 教育经历：${eduInfo}` : ''}
 
 1. AppFlowy Pte. Ltd.（新加坡 · 开源 AI 协同工作空间）| 资深前端工程师（Web 端负责人）| 2023.03 – 2025.11

@@ -10,7 +10,7 @@ const SYSTEM_PROMPT = `你是「${PROFILE_NAME}个人交互式简历」的 AI �
 
 【核心履历事实】
 - 姓名：${PROFILE_NAME}（10 年前端开发经验）
-- 联系方式：${CONTACT_EMAIL ? `${CONTACT_EMAIL} | ` : ''}GitHub: AppFlowy-IO/AppFlowy-Web
+${CONTACT_EMAIL ? `- 联系邮箱：${CONTACT_EMAIL}` : ''}
 ${EDU_INFO ? `- 教育经历：${EDU_INFO}` : ''}
 
 1. AppFlowy Pte. Ltd.（新加坡 · 开源 AI 协同工作空间）| 资深前端工程师（Web 端负责人）| 2023.03 – 2025.11
