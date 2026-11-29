@@ -26,6 +26,34 @@ export function generateLocalResumeAnswer(
     }
   }
 
+  if (q.includes('对比') || q.includes('差异') || q.includes('区别') || q.includes('传承') || q.includes('ot')) {
+    return {
+      answer: `把${PROFILE.name}在**飞书文档（2018–2021）**与 **AppFlowy-Web（2023–2025）** 的架构放在一起看，正好是一条从「中心化协同」到「去中心化 Local-First」的演进对比：\n\n1. **协同算法内核（OT → CRDT）**：\n   - **飞书文档**：早期基于 Etherpad，后期升级到 Block 化 **Doc 2.0（DocX）**，底层依赖中心化服务端定序的 **OT-JSON / EasySync** 协同模型；\n   - **AppFlowy-Web**：采用去中心化 **CRDT（Yjs）**，自研 \`slate-yjs\` 双向编译层将 Slate Ops 映射到 \`Y.Doc\`（\`blocks\` Y.Map + \`children_map\` + \`text_map\` + \`quill-delta\`），支持离线编辑与无冲突合并。\n2. **数据流与端侧定位（云端 SSR → Local-First）**：\n   - **飞书文档**：重度优化云端 SSR 首屏（-80%）与移动端包体积（-60%）；\n   - **AppFlowy-Web**：以「数据获取 → Yjs + \`y-indexeddb\` + Dexie 本地持久化 → 视图渲染」三层架构实现本地优先，并原生对齐 Rust/Flutter 桌面端同步协议。\n3. **业务边界延伸**：飞书时期主攻超大文档渲染与多维表格嵌入；AppFlowy 时期则进一步把编辑器和 **Scoped RAG / 流式 Inline AI / 多视图数据库** 融合成完整 AI Workspace。`,
+      citations: [
+        CITATION_MAP['feishu-doc'],
+        CITATION_MAP['appflowy-editor'],
+        CITATION_MAP['appflowy-workspace'],
+      ],
+      followUps: [
+        '她的 3 层前端解耦架构是怎么设计的？',
+        '她在 AppFlowy 做过哪些 AI 交互功能？',
+        '飞书表格 500W 单元格性能优化是怎么做到的？',
+      ],
+    };
+  }
+
+  if (q.includes('三层') || q.includes('数据库') || q.includes('indexeddb') || q.includes('dexie')) {
+    return {
+      answer: `在 **AppFlowy-Web** 中，${PROFILE.name}采用了高内聚、低耦合的**三层前端架构**来支撑多视图工作空间与离线能力：\n\n• **1. Data Fetching 层**：统一收敛 REST API、GoTrue 鉴权与 WebSocket（\`/ws/v1\`）实时通道，隔离网络协议变更。\n• **2. Data Processing 层**：以 **Yjs CRDT** 为核心状态源，结合 \`y-indexeddb\` 与 **Dexie** 实现本地离线持久化与 Sync Outbox 弱网队列，并通过 Redux Toolkit / RxJS 协调视图状态。\n• **3. Data Rendering 层**：基于 React 18 + Tailwind + Radix / MUI 渲染 **Grid / Board / Gallery / Calendar / Timeline / Dashboard** 等多视图数据库（配合 \`@tanstack/react-virtual\` 虚拟滚动）与 **Publish 公开站点**。`,
+      citations: [CITATION_MAP['appflowy-workspace'], CITATION_MAP['appflowy-editor']],
+      followUps: [
+        '她在 AppFlowy-Web 从零设计的编辑器架构有什么亮点？',
+        '她在 AppFlowy 做过哪些 AI 交互功能？',
+        '对比她在飞书文档和 AppFlowy 的架构差异',
+      ],
+    };
+  }
+
   if (q.includes('ai') || q.includes('rag') || q.includes('chat') || q.includes('流式') || q.includes('模型')) {
     return {
       answer: `${PROFILE.name}的 AI 前端工程实践主要落地在 **AppFlowy-Web**（2023–2025）中，覆盖对话式与文档内联两条主线：\n\n• **Scoped RAG 上下文检索交互**：在 AI Chat 抽屉中支持按当前工作空间与文档子树（\`collectScopedRagIds\`）精准圈定参考上下文，避免无关页面污染回答。\n• **流式渲染与异步解析**：基于原生 \`ReadableStream\` 实现流式 JSON / Markdown 实时解析与增量渲染，保证长回复与代码/公式块的平滑输出。\n• **选区 Inline AI 写作**：在编辑器选区浮窗中集成 \`AIAssistant\`，支持划词续写、总结、翻译，并可直接将 AI 生成结果结构化回插为编辑器 Block；此外还落地了 AI 会议纪要 Block 与数据库行级 AI 总结/翻译交互。`,
@@ -81,7 +109,7 @@ export function generateLocalResumeAnswer(
     };
   }
 
-  if (q.includes('对比') || q.includes('ot') || q.includes('diff') || q.includes('总结') || q.includes('亮点') || q.includes('优势')) {
+  if (q.includes('总结') || q.includes('亮点') || q.includes('优势')) {
     return {
       answer: `${PROFILE.name}的核心竞争力可以概括为一条稀缺的进化主线：**「超大规模协同产品性能调优（飞书）→ 企业级微前端与基建（Shopee）→ 独立 0→1 开源 AI 工作空间（AppFlowy）」**。\n\n1. **极少见的双协同范式实战**：早期在飞书文档接触 OT-JSON / EasySync 体系并参与 Block 化 Doc 2.0；随后在 AppFlowy-Web 完整落地基于 **Slate + Yjs（CRDT）** 的跨端协同架构，懂两代协同底层。\n2. **真刀真枪的量化战绩**：文档 SSR 首屏 **-80%**、移动端冷启动包体积 **-60%**、500W 单元格拖拽消除卡死压至 **10s 内**、200W 单元格 **11s→3s**、表格内存 **-30%**、Shopee 白屏 **-70%**。\n3. **全链路独立 Owner 能力**：在 AppFlowy 独立扛起编辑器、3 层解耦架构、多视图数据库及 AI Workspace 全套交互并开源交付。`,
       citations: [

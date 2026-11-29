@@ -102,6 +102,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
   const [input, setInput] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [engineMode, setEngineMode] = useState<'local' | 'gemini' | 'openai'>('local');
+  const [modelName, setModelName] = useState<string>('');
 
   const listEndRef = useRef<HTMLDivElement>(null);
   const lastHandledNonceRef = useRef<number>(0);
@@ -149,6 +150,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
     let finalCitations: CitationRef[] = [];
     let finalFollowUps: string[] = [];
     let finalMode: 'local' | 'gemini' | 'openai' = 'local';
+    let finalModelName = '';
 
     const chatApiUrl =
       (import.meta.env.VITE_CHAT_API_URL as string | undefined)?.trim() || '/api/chat';
@@ -176,14 +178,16 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
           const data = (await res.json()) as {
             fallback?: boolean;
             mode?: 'local' | 'gemini' | 'openai';
+            model?: string;
             answer?: string;
           };
           if (!data.fallback && data.answer) {
             finalAnswer = data.answer;
             finalMode = data.mode ?? 'gemini';
+            finalModelName = data.model ?? '';
             finalCitations = inferCitationsFromText(data.answer);
             finalFollowUps = [
-              '展开讲讲 AppFlowy 编辑器选区同步细节',
+              '对比她在飞书文档和 AppFlowy 的架构差异',
               '飞书表格 500W 单元格是怎么优化的？',
             ];
           }
@@ -199,9 +203,11 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
       finalCitations = local.citations;
       finalFollowUps = local.followUps;
       finalMode = 'local';
+      finalModelName = '';
     }
 
     setEngineMode(finalMode);
+    setModelName(finalModelName);
 
     // Smooth character-chunk streaming effect
     const step = Math.max(4, Math.ceil(finalAnswer.length / 42));
@@ -292,7 +298,7 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
               {engineMode === 'local'
                 ? '内置知识引擎'
                 : engineMode === 'gemini'
-                  ? 'Gemini 3.8 Flash'
+                  ? modelName || 'Gemini'
                   : engineMode.toUpperCase()}
             </span>
           </div>

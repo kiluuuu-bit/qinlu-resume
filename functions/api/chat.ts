@@ -131,45 +131,69 @@ export async function onRequestPost(context: {
   }));
 
   try {
-    const geminiModel = env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
-    const upstream = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': geminiKey,
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: buildSystemPrompt(env) }] },
-          contents,
-          generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
-        }),
-      }
+    const preferred = env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
+    const candidates = Array.from(
+      new Set([
+        preferred,
+        'gemini-3.7-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-3.1-flash-lite',
+        'gemini-flash-lite-latest',
+      ])
     );
 
-    if (!upstream.ok) {
-      return new Response(JSON.stringify({ fallback: true, mode: 'local' }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    let lastStatus = 0;
+    for (const geminiModel of candidates) {
+      try {
+        const upstream = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': geminiKey,
+            },
+            signal: AbortSignal.timeout(10000),
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: buildSystemPrompt(env) }] },
+              contents,
+              generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
+            }),
+          }
+        );
 
-    const data = (await upstream.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const text =
-      data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
+        lastStatus = upstream.status;
+        if (!upstream.ok) {
+          continue;
+        }
 
-    if (!text.trim()) {
-      return new Response(JSON.stringify({ fallback: true, mode: 'local' }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+        const data = (await upstream.json()) as {
+          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        };
+        const text =
+          data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
+
+        if (text.trim()) {
+          return new Response(
+            JSON.stringify({
+              fallback: false,
+              mode: 'gemini',
+              model: geminiModel,
+              answer: text,
+            }),
+            {
+              status: 200,
+              headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            }
+          );
+        }
+      } catch {
+        continue;
+      }
     }
 
     return new Response(
-      JSON.stringify({ fallback: false, mode: 'gemini', answer: text }),
+      JSON.stringify({ fallback: true, mode: 'local', lastStatus }),
       {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },

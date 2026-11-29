@@ -101,38 +101,64 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         ],
       }));
 
-      const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
-      const geminiEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`;
+      const preferred = process.env.GEMINI_MODEL?.trim() || 'gemini-3.8-flash';
+      const candidates = Array.from(
+        new Set([
+          preferred,
+          'gemini-3.7-flash',
+          'gemini-3.5-flash-lite',
+          'gemini-3.1-flash-lite',
+          'gemini-flash-lite-latest',
+        ])
+      );
 
-      const upstream = await fetch(geminiEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': geminiKey,
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents,
-          generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
-        }),
-      });
+      for (const geminiModel of candidates) {
+        try {
+          const upstream = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': geminiKey,
+              },
+              signal: AbortSignal.timeout(10000),
+              body: JSON.stringify({
+                systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                contents,
+                generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
+              }),
+            }
+          );
 
-      if (!upstream.ok) {
-        res.statusCode = 200;
-        res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify({ fallback: true, mode: 'local' }));
-        return;
+          if (!upstream.ok) continue;
+
+          const data = (await upstream.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          const text =
+            data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
+          if (text.trim()) {
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(
+              JSON.stringify({
+                fallback: false,
+                mode: 'gemini',
+                model: geminiModel,
+                answer: text,
+              })
+            );
+            return;
+          }
+        } catch {
+          continue;
+        }
       }
-
-      const data = (await upstream.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-      };
-      const text =
-        data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
 
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json');
-      res.end(JSON.stringify({ fallback: false, mode: 'gemini', answer: text }));
+      res.end(JSON.stringify({ fallback: true, mode: 'local' }));
       return;
     }
 
