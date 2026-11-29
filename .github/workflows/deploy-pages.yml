@@ -1,0 +1,58 @@
+name: Deploy Resume to GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+      - name: Build
+        env:
+          VITE_PROFILE_NAME: ${{ secrets.VITE_PROFILE_NAME }}
+          VITE_PROFILE_MONOGRAM: ${{ secrets.VITE_PROFILE_MONOGRAM }}
+          VITE_PDF_FILENAME: ${{ secrets.VITE_PDF_FILENAME }}
+          VITE_CONTACT_EMAIL: ${{ secrets.VITE_CONTACT_EMAIL }}
+          VITE_EDU_SCHOOL: ${{ secrets.VITE_EDU_SCHOOL }}
+          VITE_EDU_MAJOR: ${{ secrets.VITE_EDU_MAJOR }}
+          VITE_EDU_PERIOD: ${{ secrets.VITE_EDU_PERIOD }}
+        run: pnpm build
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
