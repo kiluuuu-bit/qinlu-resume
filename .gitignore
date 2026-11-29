@@ -4,6 +4,7 @@ dist/
 .env.*
 !.env.example
 .vercel/
+.wrangler/
 .DS_Store
 *.log
 RESUME.md
