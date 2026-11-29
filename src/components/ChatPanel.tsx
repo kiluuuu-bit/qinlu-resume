@@ -150,14 +150,17 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
     let finalFollowUps: string[] = [];
     let finalMode: 'local' | 'gemini' | 'openai' = 'local';
 
+    const chatApiUrl =
+      (import.meta.env.VITE_CHAT_API_URL as string | undefined)?.trim() || '/api/chat';
     const isPlainViteDev =
       (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') &&
       window.location.port === '5173';
-    const isGitHubPages = window.location.hostname.endsWith('.github.io');
-    const shouldUseLocalOnly = isPlainViteDev || isGitHubPages;
+    const isBareGitHubPages =
+      window.location.hostname.endsWith('.github.io') && chatApiUrl === '/api/chat';
+    const shouldUseLocalOnly = isPlainViteDev || isBareGitHubPages;
     if (!shouldUseLocalOnly) {
       try {
-        const res = await fetch('/api/chat', {
+        const res = await fetch(chatApiUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -286,7 +289,11 @@ export const ChatPanel: React.FC<ChatPanelProps> = ({
               对话 · 审问这份简历
             </span>
             <span className="rounded-full bg-neutral-100 px-1.5 py-0.5 font-mono text-[10px] text-neutral-500">
-              {engineMode === 'local' ? '内置知识引擎' : engineMode.toUpperCase()}
+              {engineMode === 'local'
+                ? '内置知识引擎'
+                : engineMode === 'gemini'
+                  ? 'Gemini 3.8 Flash'
+                  : engineMode.toUpperCase()}
             </span>
           </div>
           <p className="truncate font-ui text-[11px] text-neutral-400">
