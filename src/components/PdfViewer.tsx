@@ -1,6 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Minus, Plus, Printer, Sparkles, ChevronDown } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Minus, Plus, Printer, Sparkles, ChevronDown, X } from 'lucide-react';
 import { PROFILE, SKILL_GROUPS } from '../data/resumeData';
+
+const PRINT_PHONE_STORAGE_KEY = 'resume_print_phone';
+
+function readStoredPrintPhone(): string {
+  try {
+    return localStorage.getItem(PRINT_PHONE_STORAGE_KEY)?.trim() || '';
+  } catch {
+    return '';
+  }
+}
 
 interface PdfViewerProps {
   activeCiteId: string | null;
@@ -27,6 +37,14 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 }) => {
   const [zoom, setZoom] = useState<'fit' | number>('fit');
   const [zoomMenuOpen, setZoomMenuOpen] = useState(false);
+  const [activePrintPhone, setActivePrintPhone] = useState<string>(
+    () => PROFILE.phone || readStoredPrintPhone()
+  );
+  const [printModalOpen, setPrintModalOpen] = useState(false);
+  const [phoneInput, setPhoneInput] = useState<string>(
+    () => PROFILE.phone || readStoredPrintPhone()
+  );
+  const [rememberPhone, setRememberPhone] = useState(true);
   const [selectionPill, setSelectionPill] = useState<{
     text: string;
     x: number;
@@ -164,11 +182,13 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
                 {PROFILE.name}
               </h1>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-ui text-[12px] text-neutral-600">
-                {PROFILE.phone && (
-                  <>
-                    <span>{PROFILE.phone}</span>
-                    <span className="text-neutral-300">·</span>
-                  </>
+                {activePrintPhone && (
+                  <span className="print-only-inline-flex">
+                    <span>{activePrintPhone}</span>
+                    {(PROFILE.email || (PROFILE.githubUrl && PROFILE.githubLabel)) && (
+                      <span className="text-neutral-300">·</span>
+                    )}
+                  </span>
                 )}
                 {PROFILE.email && (
                   <a
@@ -180,9 +200,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
                 )}
                 {PROFILE.githubUrl && PROFILE.githubLabel && (
                   <>
-                    {(PROFILE.phone || PROFILE.email) && (
-                      <span className="text-neutral-300">·</span>
-                    )}
+                    {PROFILE.email && <span className="text-neutral-300">·</span>}
                     <a
                       href={PROFILE.githubUrl}
                       target="_blank"
@@ -511,7 +529,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           {/* Print / Export PDF */}
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={() => {
+              setPhoneInput(activePrintPhone);
+              setPrintModalOpen(true);
+            }}
             className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-[11.5px] font-medium text-neutral-700 transition-colors hover:bg-black/[0.05] hover:text-neutral-950"
           >
             <Printer className="h-3.5 w-3.5" />
@@ -519,6 +540,98 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Pre-Print Phone Insertion Modal */}
+      {printModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="导出 PDF 设置"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+          onClick={() => setPrintModalOpen(false)}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const trimmed = phoneInput.trim();
+              try {
+                if (rememberPhone && trimmed) {
+                  localStorage.setItem(PRINT_PHONE_STORAGE_KEY, trimmed);
+                } else {
+                  localStorage.removeItem(PRINT_PHONE_STORAGE_KEY);
+                }
+              } catch {
+                // Ignore storage quota / privacy mode errors
+              }
+              setActivePrintPhone(trimmed);
+              setPrintModalOpen(false);
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  window.print();
+                });
+              });
+            }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[380px] rounded-2xl border border-black/[0.08] bg-white p-5 font-ui shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-[14.5px] font-semibold text-neutral-900">导出 PDF 设置</h2>
+              <button
+                type="button"
+                onClick={() => setPrintModalOpen(false)}
+                aria-label="关闭弹窗"
+                className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <p className="mt-1.5 text-[12px] leading-[1.55] text-neutral-500">
+              公开网页与代码仓库不含手机号，仅在你打印/导出 PDF 时临时插入。
+            </p>
+
+            <label className="mt-3.5 block">
+              <span className="text-[12px] font-medium text-neutral-700">联系手机（可选）</span>
+              <input
+                type="tel"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                aria-label="导出 PDF 附带的联系手机"
+                placeholder="输入联系手机（仅出现在导出的 PDF 中，留空则不显示）"
+                autoFocus
+                className="mt-1.5 w-full rounded-xl border border-black/15 px-3 py-2 font-mono text-[12.5px] text-neutral-900 placeholder:font-ui placeholder:text-[11.5px] placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none"
+              />
+            </label>
+
+            <label className="mt-3 flex cursor-pointer items-center gap-2 text-[12px] text-neutral-600">
+              <input
+                type="checkbox"
+                checked={rememberPhone}
+                onChange={(e) => setRememberPhone(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-neutral-300 text-neutral-900 focus:ring-0"
+              />
+              <span>记住在当前浏览器本地（仅存 localStorage，不上传服务器）</span>
+            </label>
+
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPrintModalOpen(false)}
+                className="rounded-xl border border-black/10 bg-white px-3.5 py-1.5 text-[12px] font-medium text-neutral-700 hover:bg-neutral-50"
+              >
+                取消
+              </button>
+              <button
+                type="submit"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-neutral-900 px-4 py-1.5 text-[12px] font-medium text-white hover:bg-neutral-800"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>确认并导出 PDF</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 };

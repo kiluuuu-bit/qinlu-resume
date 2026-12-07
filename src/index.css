@@ -66,11 +66,21 @@
   animation: citePulse 2.4s ease-out forwards;
 }
 
+.print-only-inline-flex {
+  display: none;
+}
+
 /* Crisp A4 print export */
 @media print {
   @page {
     size: A4 portrait;
     margin: 10mm 12mm;
+  }
+
+  .print-only-inline-flex {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 0.75rem;
   }
 
   html,
