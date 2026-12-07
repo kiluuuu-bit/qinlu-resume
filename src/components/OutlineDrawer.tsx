@@ -89,7 +89,7 @@ export const OutlineDrawer: React.FC<OutlineDrawerProps> = ({
               {
                 page: 1,
                 label: '第 1 页 · 概览 / AppFlowy / Shopee',
-                lines: [PROFILE.name, '核心技术栈', 'AppFlowy · Web 端负责人', 'Shopee Merchant Service'],
+                lines: [PROFILE.name, '核心技术栈', 'AppFlowy · AppFlowy-Web', 'Shopee Merchant Service'],
               },
               {
                 page: 2,

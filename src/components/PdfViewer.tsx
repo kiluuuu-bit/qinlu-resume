@@ -244,7 +244,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
                   <h3 className="text-[15px] font-bold text-neutral-950">
                     AppFlowy Pte. Ltd.（新加坡 · 开源 AI 协同工作空间）
                     <span className="ml-1.5 font-normal text-neutral-600">
-                      | 资深前端工程师（Web 端负责人）
+                      | 资深前端工程师
                     </span>
                   </h3>
                   <span className="font-mono text-[11.5px] text-neutral-500">2023.03 – 2025.11</span>

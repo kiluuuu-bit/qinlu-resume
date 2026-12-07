@@ -39,7 +39,7 @@ export const PROFILE = {
     period: (env.VITE_EDU_PERIOD as string | undefined)?.trim() || '',
   },
   summary:
-    '10 年前端开发经验，深耕在线协同富文本编辑器（OT → CRDT）、复杂企业级工作空间与 AI 应用交互。先后在字节跳动（飞书文档/表格）、Shopee 及新加坡开源 AI 工作空间 AppFlowy 担任核心前端负责人，具备从 0 到 1 架构设计、超大规模性能优化与全链路工程落地能力。',
+    '10 年前端开发经验，深耕在线协同富文本编辑器（OT → CRDT）、复杂企业级工作空间与 AI 应用交互。先后就职于字节跳动（飞书文档/表格）、Shopee 及新加坡开源 AI 工作空间 AppFlowy，长期负责核心前端研发与架构演进，具备从 0 到 1 架构设计、超大规模性能优化与全链路工程落地能力。',
 };
 
 export const SKILL_GROUPS = [
@@ -71,7 +71,7 @@ export const SKILL_GROUPS = [
 
 export const OUTLINE_ITEMS: OutlineItem[] = [
   { id: 'sec-summary', title: '个人概览与核心技术栈', page: 1, citeId: 'skills-editor' },
-  { id: 'sec-appflowy', title: 'AppFlowy · Web 端负责人', page: 1, citeId: 'appflowy-editor' },
+  { id: 'sec-appflowy', title: 'AppFlowy · AppFlowy-Web', page: 1, citeId: 'appflowy-editor' },
   { id: 'sec-shopee', title: 'Shopee · 商家服务平台', page: 1, citeId: 'shopee-perf' },
   { id: 'sec-feishu', title: '字节跳动 · 飞书文档与表格', page: 2, citeId: 'feishu-doc' },
   { id: 'sec-early', title: '早期工作经历（2015–2018）', page: 2, citeId: 'early-exp' },
@@ -133,7 +133,7 @@ export const ARCH_FIGURES: ArchFigure[] = [
       'Multi-View：支撑 Grid / Kanban Board / Gallery / Calendar / Timeline / Dashboard 等多视图数据库',
       '工程化底座：Vite 6 + TypeScript + Tailwind / Radix / MUI + Jest & Playwright 端到端保障',
     ],
-    askPrompt: '作为 AppFlowy Web 端负责人，你是如何规划整套 Web 端三层架构与多视图数据库的？',
+    askPrompt: '在 AppFlowy-Web 中，你是如何规划整套 Web 端三层架构与多视图数据库的？',
   },
   {
     id: 'fig-feishu-sheet',

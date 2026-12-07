@@ -13,7 +13,7 @@ const SYSTEM_PROMPT = `你是「${PROFILE_NAME}个人交互式简历」的 AI �
 ${CONTACT_EMAIL ? `- 联系邮箱：${CONTACT_EMAIL}` : ''}
 ${EDU_INFO ? `- 教育经历：${EDU_INFO}` : ''}
 
-1. AppFlowy Pte. Ltd.（新加坡 · 开源 AI 协同工作空间）| 资深前端工程师（Web 端负责人）| 2023.03 – 2025.11
+1. AppFlowy Pte. Ltd.（新加坡 · 开源 AI 协同工作空间）| 资深前端工程师 | 2023.03 – 2025.11
 - 公司背景：全球头部开源 Notion 替代方案（GitHub 主仓库 75k+ Stars）。${PROFILE_NAME}独立负责开源仓库 AppFlowy-IO/AppFlowy-Web 从 0 到 1 架构设计、研发与维护。
 - 富文本编辑器架构（核心代表作）：基于 Slate.js + Yjs 自研 slate-yjs 双向协同适配层，对齐 AppFlowy-Collab 原生 Rust/Flutter 端 Y.Doc 模型（blocks Y.Map、children_map、text_map + quill-delta），实现 Slate Ops 与 YEvent 双向编译、批量刷新、删先于增/父先于子排序及切换文档选区容错；基于 Y.UndoManager 与 RelativeRange 实现协同撤销重做。设计 withYjs -> withYHistory -> withReact -> withPlugins 插件管线与 29 类 Block 组件（含单块级 ErrorBoundary 与 Pragmatic DnD 拖拽、Awareness 远端光标），拆分 CollaborativeEditor 与 StaticEditor（readSummary 切片）。
 - AI Workspace 交互：AI Chat 抽屉、按工作空间与文档子树过滤的 Scoped RAG 上下文引用、ReadableStream 流式 JSON 渲染、编辑器选区浮窗 Inline AI 写作助手、AI 会议纪要与数据库行级 AI 总结/翻译。
